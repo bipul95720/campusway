@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated CampusWay user profile stored privately per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "displayName", "updatedAt"]
+    },
+    "CustomRouteRecord": {
+      "title": "CustomRouteRecord",
+      "description": "Compact user-defined campus commute route parameters persisted per owner.",
+      "type": "object",
+      "properties": {
+        "routeId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "distanceKm": {
+          "type": "number"
+        },
+        "busWaitMin": {
+          "type": "number"
+        },
+        "busRideMin": {
+          "type": "number"
+        },
+        "busStepFree": {
+          "type": "boolean"
+        },
+        "busTransfers": {
+          "type": "number"
+        },
+        "busMaxGradePct": {
+          "type": "number"
+        },
+        "privateDriveMin": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "routeId",
+        "userId",
+        "origin",
+        "destination",
+        "distanceKm",
+        "busWaitMin",
+        "busRideMin",
+        "busStepFree",
+        "busTransfers",
+        "busMaxGradePct",
+        "privateDriveMin",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FactorPreferences": {
+      "title": "FactorPreferences",
+      "description": "User-customized emission factor and occupancy assumptions.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "busFleetPreset": {
+          "type": "string",
+          "enum": ["diesel", "hybrid", "electric", "custom"]
+        },
+        "busGramsPerVehKm": {
+          "type": "number"
+        },
+        "busOccupancy": {
+          "type": "number"
+        },
+        "busFarePerTrip": {
+          "type": "number"
+        },
+        "sharedVehiclePreset": {
+          "type": "string",
+          "enum": ["sedan", "hybrid", "vanpool", "ev", "custom"]
+        },
+        "sharedGramsPerVehKm": {
+          "type": "number"
+        },
+        "sharedOccupancy": {
+          "type": "number"
+        },
+        "sharedDeadheadMultiplier": {
+          "type": "number"
+        },
+        "sharedCostPerKm": {
+          "type": "number"
+        },
+        "sharedBaseFee": {
+          "type": "number"
+        },
+        "privateFuelPreset": {
+          "type": "string",
+          "enum": ["petrol", "suv", "hybrid", "ev", "custom"]
+        },
+        "privateGramsPerVehKm": {
+          "type": "number"
+        },
+        "privateOccupancy": {
+          "type": "number"
+        },
+        "privateFuelCostPerKm": {
+          "type": "number"
+        },
+        "privateParkingPerTrip": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "busFleetPreset",
+        "busGramsPerVehKm",
+        "busOccupancy",
+        "busFarePerTrip",
+        "sharedVehiclePreset",
+        "sharedGramsPerVehKm",
+        "sharedOccupancy",
+        "sharedDeadheadMultiplier",
+        "sharedCostPerKm",
+        "sharedBaseFee",
+        "privateFuelPreset",
+        "privateGramsPerVehKm",
+        "privateOccupancy",
+        "privateFuelCostPerKm",
+        "privateParkingPerTrip",
+        "updatedAt"
+      ]
+    },
+    "SavedTranscript": {
+      "title": "SavedTranscript",
+      "description": "Saved voice conversation, live translation, or audio transcription note owned by the user.",
+      "type": "object",
+      "properties": {
+        "transcriptId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["voice", "translate", "transcribe"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "languageCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "translationText": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["transcriptId", "userId", "kind", "title", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile metadata keyed by authenticated UID."
+    },
+    "/users/{userId}/customRoutes/{routeId}": {
+      "schema": { "$ref": "#/entities/CustomRouteRecord" },
+      "description": "User-created custom campus commute corridors."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/FactorPreferences" },
+      "description": "User emission factor and occupancy settings (prefId must be 'factors')."
+    },
+    "/users/{userId}/transcripts/{transcriptId}": {
+      "schema": { "$ref": "#/entities/SavedTranscript" },
+      "description": "Saved voice advisor, translation, and transcription notes."
+    }
+  }
+}

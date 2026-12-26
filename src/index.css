@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F5F7F6;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #EDF1EF;
+  --color-ink: #111817;
+  --color-ink-secondary: #414D4A;
+  --color-ink-muted: #63706D;
+  --color-hairline: #DCE2E0;
+  --color-hairline-strong: #C2CCC9;
+
+  --color-transit: #145E4A;
+  --color-transit-hover: #0F4B3B;
+  --color-transit-soft: #E6F2EE;
+
+  --color-amber-text: #92400E;
+  --color-amber-soft: #FEF3C7;
+  --color-crimson-text: #991B1B;
+  --color-crimson-soft: #FEE2E2;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button, a, select, input {
+    &:focus-visible {
+      outline: 2px solid var(--color-transit);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+dialog::backdrop {
+  background-color: rgba(17, 24, 23, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

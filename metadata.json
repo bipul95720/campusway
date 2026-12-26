@@ -1,0 +1,6 @@
+{
+  "name": "CampusWay",
+  "description": "Lower-emission campus commuting trip comparison tool for students and staff. Compare walking, bus, shared rides, and private travel by cost, travel time, accessibility, and estimated CO2e emissions.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

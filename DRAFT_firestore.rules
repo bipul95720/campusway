@@ -1,0 +1,292 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isFiniteNumberInRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'photoUrl', 'updatedAt'])
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && isValidString(data.displayName, 1, 80)
+        && (!('photoUrl' in data) || isValidString(data.photoUrl, 0, 512))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomRoute(data, userId, routeId) {
+      return data.keys().hasAll([
+          'routeId',
+          'userId',
+          'origin',
+          'destination',
+          'distanceKm',
+          'busWaitMin',
+          'busRideMin',
+          'busStepFree',
+          'busTransfers',
+          'busMaxGradePct',
+          'privateDriveMin',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'routeId',
+          'userId',
+          'origin',
+          'destination',
+          'distanceKm',
+          'busWaitMin',
+          'busRideMin',
+          'busStepFree',
+          'busTransfers',
+          'busMaxGradePct',
+          'privateDriveMin',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.routeId == routeId
+        && isValidId(data.routeId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && isValidString(data.origin, 1, 80)
+        && isValidString(data.destination, 1, 80)
+        && isFiniteNumberInRange(data.distanceKm, 0.2, 80)
+        && isFiniteNumberInRange(data.busWaitMin, 0, 120)
+        && isFiniteNumberInRange(data.busRideMin, 0, 240)
+        && data.busStepFree is bool
+        && isFiniteNumberInRange(data.busTransfers, 0, 5)
+        && isFiniteNumberInRange(data.busMaxGradePct, 0, 30)
+        && isFiniteNumberInRange(data.privateDriveMin, 1, 240)
+        && (!('notes' in data) || isValidString(data.notes, 0, 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFactorPreferences(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'busFleetPreset',
+          'busGramsPerVehKm',
+          'busOccupancy',
+          'busFarePerTrip',
+          'sharedVehiclePreset',
+          'sharedGramsPerVehKm',
+          'sharedOccupancy',
+          'sharedDeadheadMultiplier',
+          'sharedCostPerKm',
+          'sharedBaseFee',
+          'privateFuelPreset',
+          'privateGramsPerVehKm',
+          'privateOccupancy',
+          'privateFuelCostPerKm',
+          'privateParkingPerTrip',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'busFleetPreset',
+          'busGramsPerVehKm',
+          'busOccupancy',
+          'busFarePerTrip',
+          'sharedVehiclePreset',
+          'sharedGramsPerVehKm',
+          'sharedOccupancy',
+          'sharedDeadheadMultiplier',
+          'sharedCostPerKm',
+          'sharedBaseFee',
+          'privateFuelPreset',
+          'privateGramsPerVehKm',
+          'privateOccupancy',
+          'privateFuelCostPerKm',
+          'privateParkingPerTrip',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.busFleetPreset in ['diesel', 'hybrid', 'electric', 'custom']
+        && isFiniteNumberInRange(data.busGramsPerVehKm, 0, 2500)
+        && isFiniteNumberInRange(data.busOccupancy, 1, 150)
+        && isFiniteNumberInRange(data.busFarePerTrip, 0, 30)
+        && data.sharedVehiclePreset in ['sedan', 'hybrid', 'vanpool', 'ev', 'custom']
+        && isFiniteNumberInRange(data.sharedGramsPerVehKm, 0, 1000)
+        && isFiniteNumberInRange(data.sharedOccupancy, 1, 15)
+        && isFiniteNumberInRange(data.sharedDeadheadMultiplier, 1, 2.5)
+        && isFiniteNumberInRange(data.sharedCostPerKm, 0, 5)
+        && isFiniteNumberInRange(data.sharedBaseFee, 0, 30)
+        && data.privateFuelPreset in ['petrol', 'suv', 'hybrid', 'ev', 'custom']
+        && isFiniteNumberInRange(data.privateGramsPerVehKm, 0, 1000)
+        && isFiniteNumberInRange(data.privateOccupancy, 1, 10)
+        && isFiniteNumberInRange(data.privateFuelCostPerKm, 0, 5)
+        && isFiniteNumberInRange(data.privateParkingPerTrip, 0, 100)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTranscript(data, userId, transcriptId) {
+      return data.keys().hasAll([
+          'transcriptId',
+          'userId',
+          'kind',
+          'title',
+          'text',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'transcriptId',
+          'userId',
+          'kind',
+          'title',
+          'languageCode',
+          'text',
+          'translationText',
+          'createdAt'
+        ])
+        && data.transcriptId == transcriptId
+        && isValidId(data.transcriptId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.kind in ['voice', 'translate', 'transcribe']
+        && isValidString(data.title, 1, 120)
+        && (!('languageCode' in data) || isValidString(data.languageCode, 0, 24))
+        && isValidString(data.text, 1, 12000)
+        && (!('translationText' in data) || isValidString(data.translationText, 0, 12000))
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /customRoutes/{routeId} {
+        allow get: if isValidId(userId) && isValidId(routeId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(routeId)
+          && isOwner(userId)
+          && isValidCustomRoute(incoming(), userId, routeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(routeId)
+          && isOwner(userId)
+          && isValidCustomRoute(incoming(), userId, routeId)
+          && incoming().userId == existing().userId
+          && incoming().routeId == existing().routeId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'origin',
+            'destination',
+            'distanceKm',
+            'busWaitMin',
+            'busRideMin',
+            'busStepFree',
+            'busTransfers',
+            'busMaxGradePct',
+            'privateDriveMin',
+            'notes',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(routeId) && isOwner(userId);
+      }
+
+      match /preferences/{prefId} {
+        allow get: if isValidId(userId) && prefId == 'factors' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && prefId == 'factors'
+          && isOwner(userId)
+          && isValidFactorPreferences(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && prefId == 'factors'
+          && isOwner(userId)
+          && isValidFactorPreferences(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'busFleetPreset',
+            'busGramsPerVehKm',
+            'busOccupancy',
+            'busFarePerTrip',
+            'sharedVehiclePreset',
+            'sharedGramsPerVehKm',
+            'sharedOccupancy',
+            'sharedDeadheadMultiplier',
+            'sharedCostPerKm',
+            'sharedBaseFee',
+            'privateFuelPreset',
+            'privateGramsPerVehKm',
+            'privateOccupancy',
+            'privateFuelCostPerKm',
+            'privateParkingPerTrip',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && prefId == 'factors' && isOwner(userId);
+      }
+
+      match /transcripts/{transcriptId} {
+        allow get: if isValidId(userId) && isValidId(transcriptId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(transcriptId)
+          && isOwner(userId)
+          && isValidTranscript(incoming(), userId, transcriptId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(transcriptId) && isOwner(userId);
+      }
+    }
+  }
+}
